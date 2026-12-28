@@ -7,7 +7,7 @@
   <title>Franchesca Lemos Cappellesso</title>
     
   <link rel="stylesheet" href="fonts.css">
-  <link rel="stylesheet" href="home.css?v=2">
+  <link rel="stylesheet" href="home.css?v=3">
   <link rel="stylesheet" href="typography.css?v=3">
   <link rel="stylesheet" href="opening.css">
   <style>.footer-ai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.footer-ai .ai-badge{display:block}</style>
@@ -138,11 +138,28 @@
     </div>
     <p data-i18n="contact-text">Do you have a question or want to report something on the site? Send me a message.</p>
     <form id="contato" class="contato" method="post" novalidate>
-      <fieldset class="contato-tipo">
-        <legend data-i18n="contact-type">Message type</legend>
-        <label><input type="radio" name="tipo" value="question" checked> <span data-i18n="contact-question">Question</span></label>
-        <label><input type="radio" name="tipo" value="report"> <span data-i18n="contact-report">Report</span></label>
-      </fieldset>
+      <div class="contato-assunto">
+        <fieldset class="contato-tipo">
+          <legend data-i18n="contact-type">Message type</legend>
+          <label><input type="radio" name="tipo" value="question" checked> <span data-i18n="contact-question">Question</span></label>
+          <label><input type="radio" name="tipo" value="report"> <span data-i18n="contact-report">Report</span></label>
+        </fieldset>
+        <div class="contato-site">
+          <label for="site" data-i18n="contact-site">Website (optional)</label>
+          <div class="contato-selecao">
+            <select id="site" name="site">
+              <option value="" data-i18n="contact-site-prompt">Select a website</option>
+              <option value="principal" data-i18n="contact-home">Home page</option>
+              <option value="matematica" data-i18n="math-title">Mathematics</option>
+              <option value="cidadania" data-i18n="citizenship-title">Italian Citizenship by Marriage</option>
+              <option value="mtc" data-i18n="tcm-title">Traditional Chinese Medicine</option>
+              <option value="musica" data-i18n="music-title">Music</option>
+              <option value="curiosidades" data-i18n="curiosities-title">Curiosities</option>
+            </select>
+            <span id="site-valor" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
       <label for="mensagem" data-i18n="contact-label">Message</label>
       <textarea id="mensagem" name="message" maxlength="2000" rows="4" required autocomplete="off"
                 placeholder="Describe your question or what happened. Include the page link if relevant."
@@ -218,6 +235,9 @@
         'contact-type': "Message type",
         'contact-question': "Question",
         'contact-report': "Report",
+        'contact-site': "Website (optional)",
+        'contact-site-prompt': "Select a website",
+        'contact-home': "Home page",
         'contact-label': "Message",
         'contact-placeholder': "Describe your question or what happened. Include the page link if relevant.",
         'contact-email': "Email for a reply (optional)",
@@ -262,6 +282,9 @@
         'contact-type': "Tipo de mensagem",
         'contact-question': "Dúvida",
         'contact-report': "Denúncia",
+        'contact-site': "Site (opcional)",
+        'contact-site-prompt': "Selecione um site",
+        'contact-home': "Página principal",
         'contact-label': "Mensagem",
         'contact-placeholder': "Escreva sua dúvida ou descreva o ocorrido. Se for útil, inclua o link da página.",
         'contact-email': "E-mail para resposta (opcional)",
@@ -306,6 +329,9 @@
         'contact-type': "Tipo di messaggio",
         'contact-question': "Domanda",
         'contact-report': "Segnalazione",
+        'contact-site': "Sito (facoltativo)",
+        'contact-site-prompt': "Seleziona un sito",
+        'contact-home': "Pagina principale",
         'contact-label': "Messaggio",
         'contact-placeholder': "Scrivi la tua domanda o descrivi l’accaduto. Se utile, includi il link alla pagina.",
         'contact-email': "Email per la risposta (facoltativa)",
@@ -330,6 +356,12 @@
 
     var codigoHtml = { en: 'en', pt: 'pt-BR', it: 'it' };
 
+    // O seletor nativo recebe os cliques. O texto visível pode ocupar duas linhas.
+    function atualizarSite() {
+      const escolha = document.getElementById('site').selectedOptions[0];
+      document.getElementById('site-valor').textContent = escolha.textContent;
+    }
+
     function mudarIdioma(idioma) {
       var t = textos[idioma];
 
@@ -338,6 +370,7 @@
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
         el.textContent = t[el.getAttribute('data-i18n')];
       });
+      atualizarSite();
 
       document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
         el.setAttribute('aria-label', t[el.getAttribute('data-i18n-aria')]);
@@ -390,6 +423,7 @@
     var idiomaAtual = 'en';
     (function () {
       const form = document.getElementById('contato');
+      const site = form.elements.site;
       const campo = form.elements.message;
       const email = form.elements.email;
       const contador = document.getElementById('contador');
@@ -413,6 +447,8 @@
         try { localStorage.setItem('contatos', JSON.stringify({ dia: hoje(), n: enviadosHoje() + 1 })); } catch (e) {}
       }
       function atualizarContador() { contador.textContent = campo.value.length + '/' + campo.maxLength; }
+      site.addEventListener('input', atualizarSite);
+      window.addEventListener('pageshow', atualizarSite);
       info.addEventListener('click', function () {
         privacidade.hidden = !privacidade.hidden;
         info.setAttribute('aria-expanded', String(!privacidade.hidden));
@@ -429,16 +465,19 @@
         if (!email.validity.valid) { msg('contact-invalid'); email.focus(); return; }
         if (enviadosHoje() >= LIMITE_DIA) { msg('contact-limit'); return; }
         const denuncia = form.elements.tipo.value === 'report';
+        // O nome do site chega em português, assim como o tipo da mensagem.
+        const nomeSite = site.value ? textos.pt[site.selectedOptions[0].dataset.i18n] : '';
         const dados = {
           access_key: 'bb0fb1e9-e58f-433a-9052-7397b8245bb2',
           subject: denuncia ? 'Denúncia pelo site' : 'Dúvida pelo site',
           from_name: 'Site fcappellesso.github.io',
           tipo: denuncia ? 'Denúncia' : 'Dúvida',
+          site: nomeSite || 'Não informado',
           message: texto,
           idioma: idiomaAtual
         };
         if (email.value.trim()) dados.email = email.value.trim();
-        const campos = [campo, email, form.querySelector('fieldset')];
+        const campos = [site, campo, email, form.querySelector('fieldset')];
         botao.disabled = true;
         campos.forEach(el => el.disabled = true);
         msg('contact-sending');
@@ -450,6 +489,7 @@
           });
           if (!resposta.ok || !(await resposta.json()).success) throw new Error();
           form.reset();
+          atualizarSite();
           atualizarContador();
           contarEnvio();
           msg('contact-ok');
