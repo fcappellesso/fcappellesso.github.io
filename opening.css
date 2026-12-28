@@ -1,0 +1,200 @@
+/* Shared by the home page and the three Mathematics pages. */
+body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 850px;
+  background: radial-gradient(ellipse at 0 15%, #f7e7ce70, transparent 58%);
+}
+.site-header {
+  width: min(1240px, calc(100% - 96px));
+  min-height: 114px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid #ccd0cd;
+  -webkit-font-smoothing: antialiased;
+}
+.site-header .name {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.site-header .brand-monogram {
+  font-size: 49px;
+  line-height: 1;
+  letter-spacing: -.08em;
+  text-transform: none;
+  border-right: 1px solid #ccd0cd;
+  padding-right: 23px;
+}
+.header-side { display: flex; align-items: center; gap: 34px; }
+.coordinates { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.site-header .lang { display: flex; margin: 0; gap: 2px; }
+.lang button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  font: 600 14px var(--sans);
+  letter-spacing: .06em;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lang button:hover { color: var(--teal); }
+.lang button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.lang button[aria-pressed=true]:hover { color: #fff; }
+@media (max-width: 1050px) {
+  .site-header { width: calc(100% - 64px); }
+  .coordinates { display: none; }
+}
+@media (max-width: 760px) {
+  .site-header .brand-monogram { font-size: 38px; }
+}
+@media (max-width: 720px) {
+  .site-header { width: calc(100% - 40px); min-height: 88px; flex-wrap: wrap; padding: 18px 0; gap: 14px; }
+  .site-header .name { font-size: 11px; letter-spacing: .08em; gap: 12px; flex: 1; min-width: 200px; }
+  .site-header .brand-monogram { padding-right: 15px; }
+  .header-side { gap: 0; margin-left: auto; }
+}
+
+.math-orbit {
+  font: 400 min(21vw, 266px)/1 'Instrument Serif', Georgia, serif;
+  color: var(--teal);
+  opacity: .13;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-visual {
+  position: relative;
+  margin-top: 72px;
+}
+.observatory {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 1.04;
+  overflow: hidden;
+  border-radius: 2px 2px 16% 2px;
+  background: var(--ink);
+}
+.observatory::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#f7e7ce08 1px, transparent 1px),
+                    linear-gradient(90deg, #f7e7ce08 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+.orbit-study { position: absolute; width: 112%; height: auto; left: -6%; top: 8%; }
+.diagram-index, .diagram-footer {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  right: 6%;
+  font-size: 9px;
+  letter-spacing: .18em;
+  color: #d5d9d5;
+}
+.diagram-index { top: 5%; left: 41%; }
+.diagram-index span { font-size: 28px; color: #f7e7ce; }
+.diagram-footer { bottom: 5%; left: 6%; letter-spacing: .16em; color: #b9cdcd; }
+
+/* Leave the drawing and both figure labels clear of the card. */
+.companion {
+  position: absolute;
+  bottom: 71%;
+  left: -5%;
+  width: min(39%, 186px);
+  padding: min(3%, 14px) min(3.8%, 18px) min(1.5%, 7px);
+  background: #f7e7ce;
+  border: clamp(4px, .56vw, 7px) solid var(--paper);
+  box-shadow: 0 14px 34px #0021470d;
+}
+.companion-name, .lema-sprite-button {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.companion-name {
+  display: flex;
+  justify-content: space-between;
+  min-height: 30px;
+  font: 700 12px var(--sans);
+  letter-spacing: .2em;
+}
+.companion-name span { font-size: 15px; line-height: 10px; }
+.lema { display: block; margin: 2px auto 0; }
+.lema img, .lema-sprite-button canvas { display: block; width: 100%; height: auto; }
+.lema[data-ready] > picture { display: none; }
+
+#lema-dialog {
+  width: min(520px, calc(100% - 32px));
+  padding: 34px;
+  border: 1px solid #ccd0cd;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 35px 100px #00214744;
+}
+#lema-dialog::backdrop { background: #00214799; backdrop-filter: blur(4px); }
+#lema-title { margin: 0; padding-right: 32px; font-size: 43px; }
+.pet-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 28px;
+  cursor: pointer;
+}
+.pet-demo { display: block; width: 192px; margin: 0 auto; }
+.pet-hint { font-size: 16px; text-align: center; color: var(--muted); margin: 9px 0 24px; }
+.pet-states { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.pet-states button {
+  min-height: 44px;
+  font: 600 13px var(--sans);
+  padding: 12px 5px;
+  border: 1px solid #ccd0cd;
+  color: var(--ink);
+  background: #fffcf8;
+  cursor: pointer;
+}
+.pet-states button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pet-states button:hover { border-color: var(--teal); }
+
+@media (max-width: 760px) {
+  .hero-visual {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(95%, 460px);
+    margin: 102px 0 0 min(5%, 24px);
+  }
+  #lema-dialog { padding: 28px 20px; }
+  #lema-title { font-size: clamp(26px, 7.5vw, 38px); }
+  .pet-states button { font-size: 12px; }
+  .pet-demo { width: 170px; }
+}
+@media (max-width: 380px) {
+  .pet-states { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
